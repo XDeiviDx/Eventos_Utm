@@ -1,0 +1,55 @@
+{
+  "project_info": {
+    "project_number": "582540589674",
+    "firebase_url": "https://practica-7fd8c-default-rtdb.firebaseio.com",
+    "project_id": "practica-7fd8c",
+    "storage_bucket": "practica-7fd8c.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:582540589674:android:d24214082742be6d75e813",
+        "android_client_info": {
+          "package_name": "com.example.flutter_practica"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "582540589674-7c14onps38ug5ofe87s8ilg7mohc058p.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.flutter_practica",
+            "certificate_hash": "55eb066560b07bcc42ed23ea4a7a324ce1355afc"
+          }
+        },
+        {
+          "client_id": "582540589674-oaddsbnn1qlk6u74jcgnbapkbmhm5vqf.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB9g7z4XgeOCgAe8scA69Fqga-eRjF6HVc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "582540589674-oaddsbnn1qlk6u74jcgnbapkbmhm5vqf.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "582540589674-9u6dgkooarv09dj2v8dburtr6fj72c33.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.flutterPractica"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -1,0 +1,167 @@
+import 'dart:convert';
+import 'package:flutter/material.dart';
+import 'package:flutter_quill/flutter_quill.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_core/firebase_core.dart';
+
+class VerMasPage extends StatefulWidget {
+  final String eventoId;
+  final bool esAdmin;
+  final Map<String, dynamic> evento;
+
+  VerMasPage({
+    required this.eventoId,
+    required this.esAdmin,
+    this.evento = const {},
+    Key? key,  // Agregamos un parámetro key aquí
+  }) : super(key: key);
+
+  @override
+  _VerMasPageState createState() => _VerMasPageState();
+}
+
+class _VerMasPageState extends State<VerMasPage> {
+  QuillController _controller = QuillController.basic();
+  late String contenido='';
+
+  @override
+  void initState() {
+    super.initState();
+    _cargarContenido();
+  }
+
+Future<void> _cargarContenido() async {
+  try {
+    // Inicializar Firebase (debe llamarse antes de usar Firebase)
+    await Firebase.initializeApp();
+
+    // Obtener referencia a la colección de eventos en Firebase
+    CollectionReference eventos = FirebaseFirestore.instance.collection('Eventos');
+
+    // Obtener el documento del evento por su ID
+    DocumentSnapshot eventoSnapshot = await eventos.doc(widget.eventoId).get();
+
+    // Verificar si el documento existe
+    if (eventoSnapshot.exists) {
+      // El documento existe, obtener el contenido
+      contenido = eventoSnapshot['contenido'] ?? '';
+
+      // Si es un administrador, cargar el contenido en el editor
+      if (widget.esAdmin) {
+        _controller = QuillController(
+          document: Document.fromJson(jsonDecode(contenido)),
+          selection: TextSelection.collapsed(offset: 0),
+        );
+      }
+    } else {
+      // El documento no existe, crearlo si es un administrador
+      if (widget.esAdmin) {
+        await eventos.doc(widget.eventoId).set({'contenido': ''});
+      }
+    }
+
+    contenido = _convertirContenidoQuillATextoLegible(contenido);
+setState(() {});
+  } catch (e) {
+    print("Error al cargar el contenido: $e");
+  }
+}
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text('Contenido Completo'),
+        actions: [
+          if (widget.esAdmin)
+            IconButton(
+              icon: Icon(Icons.save),
+              onPressed: () {
+                _guardarCambios();
+              },
+            ),
+        ],
+      ),
+      body: Column(
+        children: [
+          if (widget.esAdmin)
+            QuillToolbar.simple(
+              configurations: QuillSimpleToolbarConfigurations(
+                controller: _controller,
+                sharedConfigurations: const QuillSharedConfigurations(
+                  locale: Locale('de'),
+                ),
+              ),
+            ),
+          if (widget.esAdmin)
+            Expanded(
+              child: QuillEditor.basic(
+                configurations: QuillEditorConfigurations(
+                  controller: _controller,
+                  readOnly: false,
+                  sharedConfigurations: const QuillSharedConfigurations(
+                    locale: Locale('de'),
+                  ),
+                ),
+              ),
+            )
+          else
+            Expanded(
+              child: Text(
+                // Mostrar el contenido al usuario no administrador
+                contenido,
+                style: TextStyle(fontSize: 16.0),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+void _guardarCambios() async {
+  try {
+    String nuevoContenido =
+        jsonEncode(_controller.document.toDelta().toJson());
+
+    await FirebaseFirestore.instance
+        .collection('Eventos')
+        .doc(widget.eventoId)
+        .update({'contenido': nuevoContenido});
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('Contenido actualizado correctamente'),
+        duration: Duration(seconds: 2),
+      ),
+    );
+  } catch (error) {
+    print("Error al guardar los cambios en la base de datos: $error");
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('Error al guardar los cambios'),
+        duration: Duration(seconds: 2),
+      ),
+    );
+  }
+}
+String _convertirContenidoQuillATextoLegible(String contenidoQuill) {
+  try {
+    List<dynamic> quillDelta = jsonDecode(contenidoQuill);
+    StringBuffer textoLegible = StringBuffer();
+
+    for (var entry in quillDelta) {
+      if (entry is Map && entry.containsKey('insert')) {
+        textoLegible.write(entry['insert']);
+      }
+    }
+
+    return textoLegible.toString();
+  } catch (e) {
+    print("Error al convertir contenido Quill a texto legible: $e");
+    return contenidoQuill; // Devuelve el contenido original en caso de error
+  }
+}
+
+}
+ 
+
